@@ -12,15 +12,71 @@ local targetMenus = {
     "FRIEND",
 }
 
+local function MenuHasAddFriendButton(entries)
+    if type(entries) ~= "table" then
+        return false
+    end
+
+    for _, value in ipairs(entries) do
+        if value == "UNITFRAME_ADD_FRIEND" or value == "ADD_FRIEND" then
+            return true
+        end
+
+        local button = UnitPopupButtons[value]
+        if button and button.text == ADD_FRIEND then
+            return true
+        end
+    end
+    return false
+end
+
+--probably was unessacary but oh well
+local function DeduplicateMenuEntry(entries)
+    if type(entries) ~= "table" then
+        return
+    end
+
+    local found
+    local foundNative
+    local filtered = {}
+    local filteredCount = 0
+    for _, value in ipairs(entries) do
+        if value == "UNITFRAME_ADD_FRIEND" then
+            if not found then
+                filteredCount = filteredCount + 1
+                filtered[filteredCount] = value
+                found = true
+            end
+        elseif value == "ADD_FRIEND" then
+            if not foundNative then
+                filteredCount = filteredCount + 1
+                filtered[filteredCount] = value
+                foundNative = true
+            end
+        else
+            filteredCount = filteredCount + 1
+            filtered[filteredCount] = value
+        end
+    end
+
+    for k in pairs(entries) do
+        entries[k] = nil
+    end
+
+    for j = 1, filteredCount do
+        entries[j] = filtered[j]
+    end
+end
+
 local function InsertButtonIntoMenu(menu)
     local t = UnitPopupMenus[menu]
     if not t then return end
 
-    -- already added?
-    for _, v in ipairs(t) do
-        if v == "UNITFRAME_ADD_FRIEND" then
-            return
-        end
+    DeduplicateMenuEntry(t)
+
+   
+    if MenuHasAddFriendButton(t) then
+        return
     end
     
     local cancelIndex

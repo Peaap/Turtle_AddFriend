@@ -1,0 +1,5 @@
+## Interface: 11200
+## Author: Peaps-Ambershire
+## Title: Turtle_AddFriend
+## Notes: Adds an Add Friend option to player unit frame dropdowns.
+Turtle_AddFriend.lua
